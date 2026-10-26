@@ -1,7 +1,7 @@
 /** rehype 插件：给指向 public/images/ 的内容 <img> 注入 width/height 属性。
  *  浏览器据此在图片载入前预留纵横比（配合全局 img{max-width:100%;height:auto}），
  *  惰性图片到达时不再把下方内容顶下去（CLS）。构建期读文件头解析尺寸，
- *  手写 PNG/GIF/WebP 三种头部解析——零第三方依赖，无运行时 JS。
+ *  手写 PNG/GIF/WebP/JPEG 四种头部解析——零第三方依赖，无运行时 JS。
  *
  *  图片不过 Astro 优化管线（public/ 直拷贝），remark 层不知道文件尺寸，
  *  所以只能在 rehype/hast 层回填。读不到/解析不了就告警跳过，不 fail build。 */
@@ -53,6 +53,28 @@ function parseSize(buf: Buffer): Size | null {
       return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
     }
   }
+  // JPEG：FFD8 签名后逐段扫描（FF + marker + 2 字节段长大端），SOFn 段里
+  // precision 后高、宽各 2 字节大端。SOFn = C0–CF 剔除 C4(DHT)/C8(JPG)/CC(DAC)。
+  // 无长度段的 marker（RSTn/EOI/TEM）出现在 SOF 之前说明流损坏，按解析失败跳过。
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let off = 2;
+    while (off + 8 < buf.length) {
+      if (buf[off] !== 0xff) return null;
+      const marker = buf[off + 1];
+      if (marker === 0xd8 || marker === 0xd9 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        return null;
+      }
+      const segLen = buf.readUInt16BE(off + 2);
+      if (segLen < 2) return null;
+      if (
+        marker >= 0xc0 && marker <= 0xcf &&
+        marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc
+      ) {
+        return { height: buf.readUInt16BE(off + 5), width: buf.readUInt16BE(off + 7) };
+      }
+      off += 2 + segLen;
+    }
+  }
   return null;
 }
 
@@ -64,7 +86,7 @@ function sizeOf(src: string): Size | null {
   } catch {
     console.warn(`[image-size] ${src}: public/images 下找不到对应文件`);
   }
-  if (!size) console.warn(`[image-size] ${src}: 无法解析尺寸（非 PNG/GIF/WebP?）`);
+  if (!size) console.warn(`[image-size] ${src}: 无法解析尺寸（非 PNG/GIF/WebP/JPEG?）`);
   cache.set(src, size);
   return size;
 }
