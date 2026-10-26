@@ -91,7 +91,7 @@ ComfyUI 把生图从「填表单点按钮」变成「搭数据流图」：每个
 
 *Flux dev 官方示例工作流的产出（1024×1024）。这张 PNG 原图内嵌完整工作流，拖回 ComfyUI 即可复现。*
 
-**Flux.2。** 2025 年 11 月发布的 32B rectified flow transformer，当前开源模型的质量上限。文本编码器换成基于 Mistral Small 3 的 `mistral_3_small`（约 15GB fp8），支持多张参考图输入做编辑。门槛也实打实：fp8 骨干 + fp8 文本编码器在消费级显卡上单步要数秒。预算不够先看 klein——同代架构的小杯，Apache-2.0。
+**Flux.2。** 2025 年 11 月发布的 32B rectified flow transformer，当前开源模型的质量上限。文本编码器换成基于 Mistral Small 3 的 `mistral_3_small`（fp8 版 18GB），支持多张参考图输入做编辑。门槛也实打实：fp8 骨干 + fp8 文本编码器在消费级显卡上单步要数秒。预算不够先看 klein——同代架构的小杯，Apache-2.0。
 
 **Qwen-Image。** 20B 扩散骨干 + Qwen2.5-VL 7B 文本编码器的组合，Apache-2.0 全开放。招牌能力是**中英文文字渲染**——招牌、标语、UI 截图这类此前必翻车的场景现在可用：
 
