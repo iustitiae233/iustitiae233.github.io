@@ -23,6 +23,7 @@ const PER_PAGE = 100;
 const IGNORE = new Set([
   "Comments",  // 空仓库（无描述/无语言），只是拿来做 giscus 存储的，不是项目
   "iustitiae233.github.io",  // 博客源码本身，不是要展示的项目
+  "android-code",  // 仓库已删除，不是项目
 ]);
 
 const username = process.argv[2];

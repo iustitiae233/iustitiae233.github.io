@@ -1,9 +1,10 @@
 {
   "platform": "github",
   "username": "iustitiae233",
-  "fetchedAt": "2026-10-16",
+  "fetchedAt": "2026-12-17",
   "ignored": [
     "Comments",
+    "android-code",
     "iustitiae233.github.io"
   ],
   "repos": [
@@ -14,22 +15,10 @@
       "url": "https://github.com/iustitiae233/esp32-s3-solder-inspector",
       "description": "基于 ESP32-S3、OV2640 和 2.8 英寸触摸屏的便携式 PCB 焊点缺陷检测系统。",
       "language": "Python",
-      "stars": 1,
+      "stars": 2,
       "forks": 0,
       "fork": false,
       "pushedAt": "2026-09-11T03:01:00Z"
-    },
-    {
-      "platform": "github",
-      "name": "android-code",
-      "fullName": "iustitiae233/android-code",
-      "url": "https://github.com/iustitiae233/android-code",
-      "description": "实现使用手机远程控制claudecode",
-      "language": "Kotlin",
-      "stars": 1,
-      "forks": 0,
-      "fork": false,
-      "pushedAt": "2026-08-07T13:24:18Z"
     }
   ]
 }
