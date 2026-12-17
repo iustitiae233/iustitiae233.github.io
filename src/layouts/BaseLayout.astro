@@ -46,6 +46,12 @@ const searchEntries: SearchEntry[] = [
         stored ??
         (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
       document.documentElement.dataset.theme = theme;
+      // ClientRouter 软导航会用新文档的静态根属性（data-theme="dark"）覆盖 <html>；
+      // 交换文档前把当前主题写进新文档，否则切页后主题退回切换前的默认值。
+      document.addEventListener("astro:before-swap", (event) => {
+        event.newDocument.documentElement.dataset.theme =
+          document.documentElement.dataset.theme;
+      });
     </script>
     <ClientRouter />
   </head>

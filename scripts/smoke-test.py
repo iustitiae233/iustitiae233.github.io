@@ -257,6 +257,13 @@ with sync_playwright() as p:
     check("点击切换到亮色", page.evaluate("document.documentElement.dataset.theme") == "light")
     page.reload(wait_until="networkidle")
     check("刷新后主题保持", page.evaluate("document.documentElement.dataset.theme") == "light")
+    # ClientRouter 软导航会按新文档的静态 <html data-theme="dark"> 重写根属性，
+    # 切换后的主题必须在换文档前保留（否则页面一换就退回切换前主题）
+    page.click(".sidebar .nav-link[href='/notes/']")
+    page.wait_for_selector("h2.cat-title", timeout=10000, state="attached")
+    check("软导航后主题保持",
+          page.evaluate("document.documentElement.dataset.theme") == "light",
+          f"theme={page.evaluate('document.documentElement.dataset.theme')!r}")
     page.click("#theme-toggle")
     page.wait_for_timeout(700)
 
