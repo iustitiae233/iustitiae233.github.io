@@ -12,6 +12,8 @@ tags: ['C语言', 'volatile', 'const', 'static', '存储类']
 
 本文按实际开发中会用到的程度整理：变量放在哪里、`volatile` 的边界、`static`/`extern` 的模块化用法，以及少量现代工具链里常用的属性。
 
+> **简单说**：`static` 管"活多久、谁能看见"；`volatile` 管"每次都必须真的去内存读写"；`const` 管"通过这个名字不许改"；`extern` 只是告诉编译器"这个东西在别的文件里定义了"。
+
 ## 一、作用域、链接性与存储期
 
 | 属性 | 含义 |
@@ -47,7 +49,11 @@ tags: ['C语言', 'volatile', 'const', 'static', '存储类']
 | 栈 | 局部变量、调用帧、中断栈帧 | RAM |
 | 堆 | `malloc` 等动态分配 | RAM |
 
-启动代码如何把 `.data` 从 Flash 拷贝到 RAM、把 `.bss` 清零，见 [[c-build-link-startup]]。实际开发中：
+启动代码如何把 `.data` 从 Flash 拷贝到 RAM、把 `.bss` 清零，见 [[c-build-link-startup]]。
+
+> **简单说**：`.data` 是"写了初值的全局变量"，初值存在 Flash 里，启动时搬进 RAM；`.bss` 是"没写初值的全局变量"，启动时统一清零；大常量表加 `const` 放 Flash，才不占 RAM。
+
+实际开发中：
 
 - 查找表、字体、波形等大常量声明为 `static const`，确认在 `.rodata`（看 map 文件或符号地址），不要复制进 RAM。
 - 大缓冲区放静态区或由调用者提供，不要放在栈上，见 [[c-pointers-arrays]]。
@@ -94,6 +100,8 @@ int main(void)
 
 因此不要给所有变量都加 `volatile`（会阻止优化、掩盖真正的并发问题），只给寄存器、ISR 共享变量和确实需要每次访问硬件/DMA 的对象加。去掉 `volatile` 强转访问、对 `volatile` 对象用 `memcpy` 拷贝，都会破坏这些保证。中断并发和原子操作见 [[c-interrupts-concurrency]]。
 
+> **简单说**：`volatile` 只保证"每次都读/写内存"，不保证"读和写之间不被打断"。比如 `g_ticks++` 要读、加、写三步，`volatile` 挡不住中断在中间插一脚；要保证整步完成，得用临界区或原子操作。
+
 ## 四、static 与 extern 的模块化用法
 
 头文件只放声明，定义放一个 `.c` 文件：
@@ -133,6 +141,8 @@ void uart_init(void)
 - 在头文件里写 `static uint8_t buf[128];`，每个包含它的编译单元各生成一份副本，RAM 悄悄变大；头文件里的工具函数用 `static inline`。
 - 函数内的 `static` 局部变量不是可重入的：如果函数既被主循环调用又被中断调用，状态会互相干扰；要么加保护，要么把状态改为上下文参数（见 [[c-interrupts-concurrency]]）。
 
+> **简单说**：`static` 局部变量像函数自带的一个小抽屉，第一次调用前准备好，以后每次调用都用同一个抽屉；所以两个执行流同时用它就会互相踩。
+
 ## 五、const、restrict、inline 与 _Static_assert
 
 - **`const`**：表示通过这个名字不能修改对象，是接口契约。`void send(const uint8_t *data, size_t len);` 让调用者知道数据不会被改。`const` 变量不保证一定在 Flash（局部 `const` 通常仍在栈/寄存器），大常量表要声明为 `static const` 并检查 map。
@@ -144,6 +154,8 @@ void uart_init(void)
 #include <stdint.h>
 _Static_assert(sizeof(uint32_t) == 4, "uint32_t must be 4 bytes");
 ```
+
+> **简单说**：`const` 是"只读承诺"，`restrict` 是"这两个指针保证不重叠"的承诺，`static inline` 是"只在当前文件里内联的小函数"。
 
 ## 六、现代工具链常用属性
 
